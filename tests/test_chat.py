@@ -238,3 +238,29 @@ def test_http_errors_are_bounded() -> None:
     events = asyncio.run(collect())
     assert isinstance(events[0], ChatStreamErrorEvent)
     assert events[0].code == "gemini_rate_limited"
+
+
+def test_gemini_strips_additional_properties_from_tool_schemas() -> None:
+    from trussium.capabilities.chat import ChatToolDefinition
+
+    req = ChatCompletionRequest(
+        model="gemini-2.5-flash",
+        messages=[ChatMessage(role=ChatRole.USER, content="Hi")],
+        tools=[
+            ChatToolDefinition(
+                name="run_command",
+                description="Run",
+                parameters={
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {"command": {"type": "string"}},
+                },
+            )
+        ],
+    )
+    payload = GeminiChatCapability._payload(req)
+    params = payload["tools"][0]["functionDeclarations"][0]["parameters"]
+    assert "additionalProperties" not in params
+    assert "$schema" not in params
+    assert params["properties"]["command"] == {"type": "string"}

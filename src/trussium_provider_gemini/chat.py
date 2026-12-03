@@ -164,7 +164,7 @@ class GeminiChatCapability(ChatCapability):
             for tool in request.tools:
                 decl: dict[str, Any] = {
                     "name": tool.name,
-                    "parameters": tool.parameters,
+                    "parameters": cls._sanitize_schema(tool.parameters),
                 }
                 if tool.description is not None:
                     decl["description"] = tool.description
@@ -172,6 +172,19 @@ class GeminiChatCapability(ChatCapability):
             payload["tools"] = [{"functionDeclarations": declarations}]
 
         return payload
+
+    @classmethod
+    def _sanitize_schema(cls, value: Any) -> Any:
+        """Remove JSON Schema keywords rejected by Gemini function declarations."""
+        if isinstance(value, Mapping):
+            return {
+                k: cls._sanitize_schema(v)
+                for k, v in value.items()
+                if k not in {"additionalProperties", "$schema"}
+            }
+        if isinstance(value, list):
+            return [cls._sanitize_schema(item) for item in value]
+        return value
 
     @staticmethod
     def _tool_names_by_id(messages: list[ChatMessage]) -> dict[str, str]:
