@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.1.2 (2026-12-03)
+
+### Bug Fixes
+
+- **chat**: Include thoughtSignature on Gemini 3 functionCall parts
+  ([#10](https://github.com/trussiumhq/trussium-provider-gemini/pull/10),
+  [`21ad58f`](https://github.com/trussiumhq/trussium-provider-gemini/commit/21ad58fc67cd3e76a465451c4b945b8fbb8acadc))
+
+
 ## v0.1.1 (2026-12-03)
 
 ### Bug Fixes
