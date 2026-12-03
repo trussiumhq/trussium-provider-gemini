@@ -259,7 +259,8 @@ class GeminiChatCapability(ChatCapability):
                         "functionCall": {
                             "name": call.name,
                             "args": call.arguments,
-                        }
+                        },
+                        "thoughtSignature": "skip_thought_signature_validator",
                     }
                 )
 

@@ -264,3 +264,25 @@ def test_gemini_strips_additional_properties_from_tool_schemas() -> None:
     assert "additionalProperties" not in params
     assert "$schema" not in params
     assert params["properties"]["command"] == {"type": "string"}
+
+
+def test_gemini_includes_thought_signature_on_function_calls() -> None:
+    from trussium.capabilities.chat import ChatToolCall
+
+    req = ChatCompletionRequest(
+        model="gemini-3.5-flash-lite",
+        messages=[
+            ChatMessage(
+                role=ChatRole.ASSISTANT,
+                tool_calls=[
+                    ChatToolCall(
+                        id="c1", name="browser_navigate", arguments={"url": "https://example.com"}
+                    )
+                ],
+            )
+        ],
+    )
+    payload = GeminiChatCapability._payload(req)
+    part = payload["contents"][0]["parts"][0]
+    assert part["functionCall"]["name"] == "browser_navigate"
+    assert part["thoughtSignature"] == "skip_thought_signature_validator"
