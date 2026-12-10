@@ -365,6 +365,10 @@ class GeminiChatCapability(ChatCapability):
         input_tokens = int(usage.get("promptTokenCount", 0))
         output_tokens = int(usage.get("candidatesTokenCount", 0))
         total_tokens = int(usage.get("totalTokenCount", input_tokens + output_tokens))
+        if total_tokens > input_tokens + output_tokens:
+            output_tokens = total_tokens - input_tokens
+        else:
+            total_tokens = input_tokens + output_tokens
         return TokenUsage(
             input_tokens=input_tokens,
             output_tokens=output_tokens,
